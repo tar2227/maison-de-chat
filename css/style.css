@@ -1,0 +1,270 @@
+:root {
+    --emerald: #13382c;
+    --gold: #c59d5f;
+    --gold-hover: #b0884a;
+    --cream: #faf8f5;
+    --wood-frame: #e8dcc8;     /* สีไม้ครีมอบอุ่นแบบในรูป */
+    --wood-border: #cbb697;
+    --wood-inner: #f5ede0;
+    --text-dark: #1f2421;
+    --white: #ffffff;
+    --shadow: 0 10px 30px rgba(19, 56, 44, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Prompt', sans-serif;
+}
+
+body {
+    background-color: var(--cream);
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 6%;
+    background: var(--emerald);
+    color: var(--white);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--gold);
+}
+
+.logo { display: flex; flex-direction: column; }
+.brand-en { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 700; color: var(--gold); letter-spacing: 1px; line-height: 1.1; }
+.brand-sub { font-size: 0.65rem; letter-spacing: 2.5px; color: #e2e8f0; }
+
+.nav-links { list-style: none; display: flex; gap: 2rem; align-items: center; }
+.nav-links a { text-decoration: none; color: var(--white); font-size: 0.95rem; transition: 0.2s; }
+.nav-links a:hover { color: var(--gold); }
+
+.btn-outline { border: 1px solid var(--gold); padding: 0.45rem 1.2rem; border-radius: 6px; color: var(--gold) !important; }
+.btn-outline:hover { background: var(--gold); color: var(--emerald) !important; }
+
+.hero {
+    text-align: center;
+    padding: 3.5rem 5% 3rem;
+    background: linear-gradient(160deg, var(--emerald) 0%, #0b241c 100%);
+    color: var(--white);
+}
+
+.hero-badge { color: var(--gold); font-size: 0.8rem; letter-spacing: 3px; margin-bottom: 0.6rem; }
+.hero h1 { font-size: 2.1rem; font-weight: 500; margin-bottom: 0.6rem; }
+.hero p { color: #cbd5e1; max-width: 650px; margin: 0 auto; font-weight: 300; font-size: 0.95rem; }
+
+.search-box {
+    background: var(--white);
+    max-width: 900px;
+    margin: 2rem auto 0;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    border-top: 3px solid var(--gold);
+}
+
+.input-group { display: flex; flex-direction: column; text-align: left; flex: 1; min-width: 180px; }
+.input-group label { font-size: 0.85rem; font-weight: 500; margin-bottom: 0.35rem; color: var(--emerald); }
+.input-group input, .input-group select { padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; color: var(--text-dark); }
+
+.btn-primary {
+    background: var(--gold);
+    color: var(--emerald);
+    border: none;
+    padding: 0.72rem 1.8rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.btn-primary:hover { background: var(--gold-hover); color: var(--white); }
+
+.container { max-width: 1180px; margin: 3rem auto; padding: 0 4%; }
+.section-header { text-align: center; margin-bottom: 2rem; }
+.sub-title { color: var(--gold); font-size: 0.8rem; letter-spacing: 3px; font-weight: 600; }
+.section-header h2 { font-size: 1.9rem; color: var(--emerald); margin-top: 0.2rem; }
+
+.legend {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.8rem;
+    font-size: 0.88rem;
+    color: #525b56;
+}
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+.dot.available { background: #16a34a; }
+.dot.occupied { background: #d97706; }
+.dot.disabled { background: #9ca3af; }
+
+/* ====== ตู้คอนโดแมว 2 ชั้น ====== */
+.cat-cabinet {
+    background: var(--wood-frame);
+    border: 6px solid var(--wood-border);
+    border-radius: 18px;
+    padding: 1.2rem;
+    box-shadow: 0 20px 45px rgba(92, 73, 46, 0.18);
+}
+
+.cabinet-roof {
+    text-align: center;
+    background: #d8c5a8;
+    color: #5c472c;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    padding: 0.5rem;
+    border-radius: 10px;
+    margin-bottom: 1.2rem;
+}
+
+.cabinet-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+}
+
+@media (max-width: 960px) {
+    .cabinet-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 540px) {
+    .cabinet-grid { grid-template-columns: 1fr; }
+}
+
+/* ช่องห้องแมวแต่ละช่อง (ประตูโค้งกระจกใส) */
+.cat-pod {
+    background: var(--wood-inner);
+    border: 4px solid var(--wood-border);
+    border-radius: 110px 110px 14px 14px; /* ทำทรงโค้งด้านบนเหมือนประตูตู้แมวในรูป */
+    padding: 1.1rem 0.9rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 280px;
+    position: relative;
+    transition: all 0.25s ease;
+    box-shadow: inset 0 8px 20px rgba(139, 108, 66, 0.12);
+}
+
+/* ป้ายเลขห้องทรงกระดูก/ป้ายไม้ด้านบน */
+.pod-number {
+    background: #fffdf9;
+    border: 2px solid var(--wood-border);
+    color: #6b5335;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 0.15rem 0.75rem;
+    border-radius: 20px;
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+}
+
+/* สถานะ: ห้องว่าง */
+.cat-pod.available {
+    cursor: pointer;
+    background: linear-gradient(180deg, #fffdf7 0%, #f5ebd6 100%);
+}
+.cat-pod.available:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+    box-shadow: 0 12px 25px rgba(197, 157, 95, 0.35), inset 0 0 25px rgba(255, 223, 148, 0.5);
+}
+
+.pod-house-icon {
+    font-size: 2.6rem;
+    margin: 0.3rem 0;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+}
+
+.pod-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--emerald);
+    text-align: center;
+}
+
+.pod-meta {
+    font-size: 0.78rem;
+    color: #6b5335;
+    text-align: center;
+}
+
+.pod-price-tag {
+    margin-top: 0.5rem;
+    background: var(--emerald);
+    color: var(--gold);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.3rem 0.9rem;
+    border-radius: 20px;
+}
+
+/* สถานะ: มีน้องแมวเข้าพักแล้ว (แสดงหน้าแมว + ป้ายชื่อ) */
+.cat-pod.occupied {
+    background: linear-gradient(180deg, #f3e8d2 0%, #e6d5b8 100%);
+    border-color: #b89b72;
+    cursor: not-allowed;
+}
+
+.cat-avatar-frame {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    border: 3px solid var(--gold);
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.8rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+    margin: 0.3rem 0;
+}
+
+.cat-avatar-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cat-nameplate {
+    background: #5c4326;
+    color: #fff8eb;
+    padding: 0.3rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: center;
+    border: 1px solid var(--gold);
+    max-width: 95%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.occupied-sub {
+    font-size: 0.72rem;
+    color: #7c5e3a;
+    margin-top: 0.25rem;
+}
+
+/* สถานะ: จำนวนแมวเกินความจุห้อง */
+.cat-pod.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
