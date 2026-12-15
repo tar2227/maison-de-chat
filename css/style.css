@@ -1,270 +1,689 @@
 :root {
-    --emerald: #13382c;
+    --emerald: #0f3d2e;
+    --emerald-dark: #09261d;
     --gold: #c59d5f;
-    --gold-hover: #b0884a;
-    --cream: #faf8f5;
-    --wood-frame: #e8dcc8;     /* สีไม้ครีมอบอุ่นแบบในรูป */
-    --wood-border: #cbb697;
-    --wood-inner: #f5ede0;
-    --text-dark: #1f2421;
+    --gold-light: #e2c28d;
+    --cream: #faf7f2;
     --white: #ffffff;
-    --shadow: 0 10px 30px rgba(19, 56, 44, 0.08);
+    --text-dark: #1d2622;
+    --text-muted: #5f6964;
+    --border-soft: #e4ded3;
+    --shadow: 0 10px 28px rgba(15, 61, 46, 0.08);
 }
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Prompt', sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
+    font-family: 'Prompt', sans-serif;
     background-color: var(--cream);
     color: var(--text-dark);
     line-height: 1.6;
 }
 
+h1, h2, h3, .brand-en, .brand-logo-text {
+    font-family: 'Cormorant Garamond', 'Prompt', serif;
+}
+
+/* Navbar */
 .navbar {
+    background-color: var(--emerald-dark);
+    color: var(--white);
+    padding: 1.1rem 6%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1rem 6%;
-    background: var(--emerald);
-    color: var(--white);
+    border-bottom: 1px solid rgba(197, 157, 95, 0.35);
     position: sticky;
     top: 0;
     z-index: 100;
-    border-bottom: 2px solid var(--gold);
 }
 
-.logo { display: flex; flex-direction: column; }
-.brand-en { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 700; color: var(--gold); letter-spacing: 1px; line-height: 1.1; }
-.brand-sub { font-size: 0.65rem; letter-spacing: 2.5px; color: #e2e8f0; }
+.brand-en {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.5px;
+    display: block;
+    line-height: 1.1;
+}
 
-.nav-links { list-style: none; display: flex; gap: 2rem; align-items: center; }
-.nav-links a { text-decoration: none; color: var(--white); font-size: 0.95rem; transition: 0.2s; }
-.nav-links a:hover { color: var(--gold); }
+.brand-sub {
+    font-size: 0.65rem;
+    letter-spacing: 2.2px;
+    color: rgba(255, 255, 255, 0.72);
+    display: block;
+}
 
-.btn-outline { border: 1px solid var(--gold); padding: 0.45rem 1.2rem; border-radius: 6px; color: var(--gold) !important; }
-.btn-outline:hover { background: var(--gold); color: var(--emerald) !important; }
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+}
 
+.nav-links a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 400;
+    transition: color 0.2s;
+}
+
+.nav-links a:hover {
+    color: var(--gold-light);
+}
+
+/* Hero Section */
 .hero {
+    background: linear-gradient(160deg, var(--emerald-dark) 0%, var(--emerald) 100%);
+    color: var(--white);
+    padding: 3.8rem 6% 4.2rem;
     text-align: center;
-    padding: 3.5rem 5% 3rem;
-    background: linear-gradient(160deg, var(--emerald) 0%, #0b241c 100%);
+}
+
+.hero-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    letter-spacing: 2.5px;
+    color: var(--gold-light);
+    border: 1px solid rgba(226, 194, 141, 0.45);
+    padding: 0.3rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+}
+
+.hero h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
     color: var(--white);
 }
 
-.hero-badge { color: var(--gold); font-size: 0.8rem; letter-spacing: 3px; margin-bottom: 0.6rem; }
-.hero h1 { font-size: 2.1rem; font-weight: 500; margin-bottom: 0.6rem; }
-.hero p { color: #cbd5e1; max-width: 650px; margin: 0 auto; font-weight: 300; font-size: 0.95rem; }
+.hero p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.95rem;
+    max-width: 620px;
+    margin: 0 auto 2.2rem;
+    font-weight: 300;
+}
 
+/* Search Box */
 .search-box {
-    background: var(--white);
-    max-width: 900px;
-    margin: 2rem auto 0;
-    padding: 1.5rem;
-    border-radius: 12px;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
-    display: flex;
-    flex-wrap: wrap;
+    background-color: var(--white);
+    color: var(--text-dark);
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 1.3rem 1.5rem;
+    border-radius: 6px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) auto;
     gap: 1rem;
-    align-items: flex-end;
+    align-items: end;
     border-top: 3px solid var(--gold);
 }
 
-.input-group { display: flex; flex-direction: column; text-align: left; flex: 1; min-width: 180px; }
-.input-group label { font-size: 0.85rem; font-weight: 500; margin-bottom: 0.35rem; color: var(--emerald); }
-.input-group input, .input-group select { padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; color: var(--text-dark); }
+.input-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.input-group label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--emerald);
+    margin-bottom: 0.35rem;
+}
+
+.input-group input,
+.input-group select {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #d4cfc5;
+    border-radius: 4px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    background-color: #fcfbf8;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+    outline: none;
+    border-color: var(--emerald);
+}
 
 .btn-primary {
-    background: var(--gold);
-    color: var(--emerald);
-    border: none;
-    padding: 0.72rem 1.8rem;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-weight: 600;
+    background-color: var(--emerald);
+    color: var(--white);
+    border: 1px solid var(--gold);
+    padding: 0.72rem 1.5rem;
+    border-radius: 4px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background-color 0.2s, color 0.2s;
+    white-space: nowrap;
 }
-.btn-primary:hover { background: var(--gold-hover); color: var(--white); }
 
-.container { max-width: 1180px; margin: 3rem auto; padding: 0 4%; }
-.section-header { text-align: center; margin-bottom: 2rem; }
-.sub-title { color: var(--gold); font-size: 0.8rem; letter-spacing: 3px; font-weight: 600; }
-.section-header h2 { font-size: 1.9rem; color: var(--emerald); margin-top: 0.2rem; }
+.btn-primary:hover {
+    background-color: var(--gold);
+    color: var(--emerald-dark);
+}
+
+/* Container & Section Header */
+.container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 3.5rem 6%;
+}
+
+.section-header {
+    text-align: center;
+}
+
+.sub-title {
+    font-size: 0.72rem;
+    letter-spacing: 2.5px;
+    color: var(--gold);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.section-header h2 {
+    font-size: 2rem;
+    color: var(--emerald);
+    font-weight: 700;
+}
 
 .legend {
     display: flex;
     justify-content: center;
-    gap: 1.5rem;
     flex-wrap: wrap;
-    margin-top: 0.8rem;
-    font-size: 0.88rem;
-    color: #525b56;
+    gap: 1.5rem;
+    margin-top: 0.9rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
 }
-.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
-.dot.available { background: #16a34a; }
-.dot.occupied { background: #d97706; }
-.dot.disabled { background: #9ca3af; }
 
-/* ====== ตู้คอนโดแมว 2 ชั้น ====== */
+.legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* ปฏิทินเช็กวันว่างรายเดือน */
+.calendar-card {
+    background-color: var(--white);
+    border-radius: 6px;
+    padding: 1.6rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-soft);
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.calendar-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.calendar-nav h3 {
+    color: var(--emerald);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.cal-nav-btn {
+    background-color: var(--cream);
+    border: 1px solid #cfc8ba;
+    color: var(--text-dark);
+    padding: 0.42rem 0.9rem;
+    border-radius: 4px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.cal-nav-btn:hover {
+    border-color: var(--emerald);
+    background-color: var(--emerald);
+    color: var(--white);
+}
+
+.calendar-weekdays,
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.55rem;
+}
+
+.calendar-weekdays div {
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding-bottom: 0.35rem;
+}
+
+.cal-day {
+    border-radius: 4px;
+    padding: 0.55rem 0.35rem;
+    min-height: 66px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid transparent;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.cal-day.empty {
+    background: transparent;
+    border-color: transparent;
+}
+
+.cal-day .day-num {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.cal-day .day-status {
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.2;
+}
+
+/* 3 สถานะสีบนปฏิทิน */
+.cal-day.free {
+    background-color: #eef8f2;
+    border-color: #b7e4c7;
+    color: #14532d;
+    cursor: pointer;
+}
+
+.cal-day.free:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(20, 83, 45, 0.12);
+}
+
+.cal-day.limited {
+    background-color: #fef9ec;
+    border-color: #f6dc9b;
+    color: #854d0e;
+    cursor: pointer;
+}
+
+.cal-day.limited:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(133, 77, 14, 0.12);
+}
+
+.cal-day.full {
+    background-color: #fdf2f2;
+    border-color: #f5c2c2;
+    color: #991b1b;
+    cursor: not-allowed;
+}
+
+.dot.cal-free { background-color: #1f8a4c; }
+.dot.cal-limited { background-color: #d99b16; }
+.dot.cal-full { background-color: #c93b3b; }
+
+/* ผังตู้คอนโดแมว 8 ห้อง */
 .cat-cabinet {
-    background: var(--wood-frame);
-    border: 6px solid var(--wood-border);
-    border-radius: 18px;
-    padding: 1.2rem;
-    box-shadow: 0 20px 45px rgba(92, 73, 46, 0.18);
+    background-color: #6f4b32;
+    border: 8px solid #4d321f;
+    border-radius: 6px;
+    padding: 1.4rem;
+    margin-top: 1.4rem;
+    box-shadow: var(--shadow);
 }
 
 .cabinet-roof {
+    background-color: var(--emerald-dark);
+    color: var(--gold-light);
     text-align: center;
-    background: #d8c5a8;
-    color: #5c472c;
-    font-weight: 600;
+    padding: 0.65rem 1rem;
     font-size: 0.85rem;
-    letter-spacing: 3px;
-    padding: 0.5rem;
-    border-radius: 10px;
+    letter-spacing: 2px;
+    font-weight: 600;
+    border: 1px solid rgba(197, 157, 95, 0.4);
+    border-radius: 3px;
     margin-bottom: 1.2rem;
 }
 
 .cabinet-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 1.2rem;
+    gap: 1rem;
 }
 
-@media (max-width: 960px) {
-    .cabinet-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 540px) {
-    .cabinet-grid { grid-template-columns: 1fr; }
-}
-
-/* ช่องห้องแมวแต่ละช่อง (ประตูโค้งกระจกใส) */
 .cat-pod {
-    background: var(--wood-inner);
-    border: 4px solid var(--wood-border);
-    border-radius: 110px 110px 14px 14px; /* ทำทรงโค้งด้านบนเหมือนประตูตู้แมวในรูป */
-    padding: 1.1rem 0.9rem 0.9rem;
+    background-color: var(--cream);
+    border-radius: 60px 60px 6px 6px;
+    padding: 1.2rem 0.9rem;
+    min-height: 215px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    min-height: 280px;
-    position: relative;
-    transition: all 0.25s ease;
-    box-shadow: inset 0 8px 20px rgba(139, 108, 66, 0.12);
+    text-align: center;
+    border: 2px solid var(--gold);
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
-/* ป้ายเลขห้องทรงกระดูก/ป้ายไม้ด้านบน */
-.pod-number {
-    background: #fffdf9;
-    border: 2px solid var(--wood-border);
-    color: #6b5335;
-    font-weight: 700;
-    font-size: 0.8rem;
-    padding: 0.15rem 0.75rem;
-    border-radius: 20px;
-    margin-bottom: 0.5rem;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.06);
-}
-
-/* สถานะ: ห้องว่าง */
 .cat-pod.available {
     cursor: pointer;
-    background: linear-gradient(180deg, #fffdf7 0%, #f5ebd6 100%);
-}
-.cat-pod.available:hover {
-    transform: translateY(-6px);
-    border-color: var(--gold);
-    box-shadow: 0 12px 25px rgba(197, 157, 95, 0.35), inset 0 0 25px rgba(255, 223, 148, 0.5);
+    background-color: #fffdf9;
 }
 
-.pod-house-icon {
-    font-size: 2.6rem;
-    margin: 0.3rem 0;
-    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+.cat-pod.available:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+    border-color: var(--emerald);
+}
+
+.cat-pod.occupied {
+    background-color: #f2ede4;
+    border-color: #9e8f7a;
+    cursor: default;
+}
+
+.cat-pod.disabled {
+    background-color: #e4e1dc;
+    border-color: #b5b0a8;
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.pod-number {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--emerald);
+    background-color: rgba(15, 61, 46, 0.08);
+    padding: 0.2rem 0.65rem;
+    border-radius: 3px;
 }
 
 .pod-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--emerald);
-    text-align: center;
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--text-dark);
 }
 
 .pod-meta {
     font-size: 0.78rem;
-    color: #6b5335;
-    text-align: center;
+    color: var(--text-muted);
 }
 
 .pod-price-tag {
-    margin-top: 0.5rem;
-    background: var(--emerald);
-    color: var(--gold);
+    background-color: var(--emerald);
+    color: var(--gold-light);
     font-size: 0.82rem;
     font-weight: 600;
-    padding: 0.3rem 0.9rem;
-    border-radius: 20px;
+    padding: 0.3rem 0.75rem;
+    border-radius: 3px;
 }
 
-/* สถานะ: มีน้องแมวเข้าพักแล้ว (แสดงหน้าแมว + ป้ายชื่อ) */
-.cat-pod.occupied {
-    background: linear-gradient(180deg, #f3e8d2 0%, #e6d5b8 100%);
-    border-color: #b89b72;
-    cursor: not-allowed;
+/* กรอบรูปผู้เข้าพักในช่องตู้ (รองรับ 1 รูป และ 2-4 รูป) */
+/* กรอบรูปผู้เข้าพักแบบโชว์ทีละตัวใหญ่ และเลื่อนสลับอัตโนมัติเมื่อมีหลายตัว */
+.cat-carousel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
 }
 
-.cat-avatar-frame {
-    width: 86px;
-    height: 86px;
+.cat-viewport {
+    width: 68px;
+    height: 68px;
     border-radius: 50%;
-    border: 3px solid var(--gold);
-    background: #fff;
     overflow: hidden;
+    border: 2px solid var(--gold);
+    background-color: var(--white);
+    position: relative;
+}
+
+.cat-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cat-slide {
+    min-width: 100%;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.8rem;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.12);
-    margin: 0.3rem 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--emerald);
 }
 
-.cat-avatar-frame img {
+.cat-slide img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
+}
+
+.cat-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    justify-content: center;
+    min-height: 8px;
+}
+
+.cat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: rgba(15, 61, 46, 0.22);
+    transition: background-color 0.25s, transform 0.25s;
+}
+
+.cat-dot.active {
+    background-color: var(--emerald);
+    transform: scale(1.2);
 }
 
 .cat-nameplate {
-    background: #5c4326;
-    color: #fff8eb;
-    padding: 0.3rem 0.85rem;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    text-align: center;
-    border: 1px solid var(--gold);
-    max-width: 95%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--emerald-dark);
+    line-height: 1.3;
+    min-height: 1.25rem;
+    max-width: 100%;
+    word-break: break-word;
 }
+
+
 
 .occupied-sub {
     font-size: 0.72rem;
-    color: #7c5e3a;
-    margin-top: 0.25rem;
+    color: var(--text-muted);
 }
 
-/* สถานะ: จำนวนแมวเกินความจุห้อง */
-.cat-pod.disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+.dot.available { background-color: var(--emerald); }
+.dot.occupied { background-color: #8c7a65; }
+.dot.disabled { background-color: #9ca3af; }
+
+/* Footer 3 คอลัมน์ */
+.site-footer {
+    background-color: #4f6358;
+    color: rgba(255, 255, 255, 0.9);
+    padding: 3.5rem 6% 2.5rem;
+    margin-top: 4rem;
+}
+
+.footer-grid {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    align-items: start;
+}
+
+.footer-col {
+    padding: 0 1.5rem;
+    border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.footer-col:last-child {
+    border-right: none;
+}
+
+.footer-col h3 {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--white);
+    text-align: center;
+    margin-bottom: 1.1rem;
+}
+
+.contact-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-size: 0.88rem;
+}
+
+.contact-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.contact-label {
+    min-width: 72px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gold-light);
+    border: 1px solid rgba(226, 194, 141, 0.45);
+    padding: 0.12rem 0.45rem;
+    border-radius: 3px;
+    text-align: center;
+}
+
+.center-col {
+    text-align: center;
+}
+
+.center-col p {
+    font-size: 0.88rem;
+    margin-bottom: 0.35rem;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.btn-map {
+    display: inline-block;
+    margin-top: 0.9rem;
+    padding: 0.42rem 1.3rem;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 20px;
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.82rem;
+    transition: all 0.2s;
+}
+
+.btn-map:hover {
+    background-color: var(--white);
+    color: #4f6358;
+}
+
+/* แถบโลโก้ตรงกลางด้านล่าง + เส้นคั่น */
+.footer-bottom {
+    max-width: 1120px;
+    margin: 3rem auto 0;
+}
+
+.footer-divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.footer-divider .line {
+    flex: 1;
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.35);
+}
+
+.brand-logo-text {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.copyright {
+    text-align: right;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.65);
+    margin-top: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .search-box {
+        grid-template-columns: 1fr;
+    }
+    .cabinet-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+    .footer-col {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        padding-bottom: 1.5rem;
+    }
+    .footer-col:last-child {
+        border-bottom: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .cabinet-grid {
+        grid-template-columns: 1fr;
+    }
+    .nav-links {
+        gap: 1rem;
+        font-size: 0.82rem;
+    }
 }

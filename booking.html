@@ -3,123 +3,334 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>สำรองห้องพัก - Maison de Chat</title>
+    <title>ยืนยันการจองห้องพัก - Maison de Chat</title>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/booking.css">
+    <style>
+        .booking-layout {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .form-card, .summary-card {
+            background-color: var(--white);
+            border: 1px solid var(--border-soft);
+            border-radius: 6px;
+            padding: 1.8rem;
+            box-shadow: var(--shadow);
+        }
+
+        .form-card h2, .summary-card h3 {
+            color: var(--emerald);
+            margin-bottom: 0.3rem;
+        }
+
+        .form-section-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--emerald);
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 0.45rem;
+            margin: 1.5rem 0 1rem;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .field-box {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1rem;
+        }
+
+        .field-box label {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 0.35rem;
+        }
+
+        .field-box input, .field-box textarea {
+            padding: 0.65rem 0.8rem;
+            border: 1px solid #d4cfc5;
+            border-radius: 4px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.9rem;
+            background-color: #fcfbf8;
+        }
+
+        .field-box input:focus, .field-box textarea:focus {
+            outline: none;
+            border-color: var(--emerald);
+        }
+
+        /* การ์ดกรอกข้อมูลแมวรายตัว */
+        .cat-entry-card {
+            background-color: var(--cream);
+            border: 1px solid #dfd7c8;
+            border-left: 3px solid var(--gold);
+            border-radius: 5px;
+            padding: 1.1rem;
+            margin-bottom: 1rem;
+            display: grid;
+            grid-template-columns: 74px 1fr;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .cat-preview-circle {
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            background-color: var(--white);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .cat-preview-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cat-entry-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .cat-entry-header {
+            grid-column: 1 / -1;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--emerald);
+        }
+
+        .addon-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .addon-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid var(--border-soft);
+            border-radius: 4px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .addon-item label {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+        }
+
+        /* Summary Card */
+        .summary-card {
+            border-top: 3px solid var(--gold);
+            position: sticky;
+            top: 90px;
+        }
+
+        .summary-room-badge {
+            display: inline-block;
+            background-color: var(--emerald);
+            color: var(--gold-light);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 3px;
+            margin-bottom: 0.6rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            padding: 0.55rem 0;
+            border-bottom: 1px solid var(--border-soft);
+            color: var(--text-muted);
+        }
+
+        .summary-row strong {
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--emerald);
+        }
+
+        .summary-total span:last-child {
+            font-size: 1.35rem;
+        }
+
+        .btn-back {
+            display: inline-block;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .btn-back:hover {
+            color: var(--emerald);
+        }
+
+        @media (max-width: 860px) {
+            .booking-layout {
+                grid-template-columns: 1fr;
+            }
+            .cat-entry-card {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+            .cat-entry-fields {
+                grid-template-columns: 1fr;
+                width: 100%;
+            }
+            .form-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
-    <!-- Navbar -->
     <nav class="navbar">
         <div class="logo">
             <span class="brand-en">Maison de Chat</span>
             <span class="brand-sub">LUXURY CAT BOUTIQUE HOTEL</span>
         </div>
         <ul class="nav-links">
-            <li><a href="index.html">← กลับหน้าเลือกห้อง</a></li>
+            <li><a href="index.html">กลับหน้าผังห้องพัก</a></li>
         </ul>
     </nav>
 
-    
+    <main class="container">
+        <a href="index.html" class="btn-back">← กลับไปเลือกห้องพักอื่น</a>
 
-    <main class="booking-container">
-        <!-- ฝั่งซ้าย: ฟอร์มกรอกข้อมูล -->
-        <div class="booking-form-section">
-            <h2>ลงทะเบียนเข้าพัก & โปรไฟล์เจ้านาย</h2>
-            <p class="subtitle">กรุณากรอกข้อมูลให้ครบถ้วนเพื่อให้พี่เลี้ยงดูแลน้องแมวได้อย่างปลอดภัยที่สุด</p>
+        <div class="booking-layout">
+            <!-- ฝั่งซ้าย: ฟอร์มลงทะเบียน -->
+            <form id="booking-form" class="form-card">
+                <h2>ข้อมูลการจองห้องพัก</h2>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">กรุณากรอกรายละเอียดผู้เข้าพักและข้อมูลเจ้าของให้ครบถ้วน</p>
 
-            <form id="booking-form">
-                <!-- 1. ข้อมูลเจ้าของ -->
-                <div class="form-card">
-                    <h3>1. ข้อมูลผู้ปกครอง (เจ้าของแมว)</h3>
-                    <div class="form-row">
-                        <div class="input-group">
-                            <label>ชื่อ-นามสกุล *</label>
-                            <input type="text" id="owner-name" required placeholder="เช่น คุณสมชาย ใจดี">
-                        </div>
-                        <div class="input-group">
-                            <label>เบอร์โทรศัพท์ติดต่อ *</label>
-                            <input type="tel" id="owner-phone" required placeholder="08X-XXX-XXXX">
-                        </div>
+                <div class="form-section-title">1. รายละเอียดแมวผู้เข้าพัก (แยกตามรายตัว)</div>
+                <div id="cats-form-list">
+                    <!-- JS สร้างกล่องกรอกชื่อ + รูปแมวตามจำนวนตัวตรงนี้ -->
+                </div>
+
+                <div class="form-section-title">2. ข้อมูลเจ้าของ</div>
+                <div class="form-grid-2">
+                    <div class="field-box">
+                        <label>ชื่อ-นามสกุล เจ้าของ *</label>
+                        <input type="text" id="owner-name" required placeholder="ระบุชื่อผู้ติดต่อ">
                     </div>
-                    <div class="input-group" style="margin-top: 1rem;">
-                        <label>LINE ID (สำหรับรับรูปอัปเดตรายวัน) *</label>
-                        <input type="text" id="owner-line" required placeholder="@lineid">
+                    <div class="field-box">
+                        <label>เบอร์โทรศัพท์ติดต่อ *</label>
+                        <input type="tel" id="owner-phone" required placeholder="08X-XXX-XXXX">
+                    </div>
+                </div>
+                <div class="field-box">
+                    <label>LINE ID</label>
+                    <input type="text" id="owner-line" placeholder="สำหรับส่งอัปเดตภาพถ่ายระหว่างเข้าพัก">
+                </div>
+                <div class="field-box">
+                    <label>หมายเหตุเพิ่มเติม (อาหาร / ยา / นิสัยเฉพาะตัว)</label>
+                    <textarea id="booking-note" rows="3" placeholder="ระบุรายละเอียดที่ทีมดูแลควรทราบ"></textarea>
+                </div>
+
+                <div class="form-section-title">3. บริการเสริม</div>
+                <div class="addon-list">
+                    <div class="addon-item">
+                        <label>
+                            <input type="checkbox" class="addon-check" value="150" data-name="บริการตัดเล็บและเช็ดหู">
+                            <span>บริการตัดเล็บและเช็ดหู</span>
+                        </label>
+                        <span>+฿150</span>
+                    </div>
+                    <div class="addon-item">
+                        <label>
+                            <input type="checkbox" class="addon-check" value="250" data-name="เซ็ตอาหารเปียกพรีเมียมรายวัน">
+                            <span>เซ็ตอาหารเปียกพรีเมียม (ต่อการเข้าพัก)</span>
+                        </label>
+                        <span>+฿250</span>
+                    </div>
+                    <div class="addon-item">
+                        <label>
+                            <input type="checkbox" class="addon-check" value="350" data-name="บริการอาบน้ำเป่าขนก่อนกลับบ้าน">
+                            <span>บริการอาบน้ำเป่าขนก่อนเช็กเอาท์</span>
+                        </label>
+                        <span>+฿350</span>
                     </div>
                 </div>
 
-                <!-- 2. ข้อมูลน้องแมว & สมุดวัคซีน -->
-                <div class="form-card">
-                    <h3>2. โปรไฟล์น้องแมวและประวัติวัคซีน</h3>
-                    <div class="form-row">
-                        <div class="input-group">
-                            <label>ชื่อน้องแมว (หากมีหลายตัวใส่คั่นด้วย ,) *</label>
-                            <input type="text" id="cat-names" required placeholder="เช่น มัฟฟิน, โมจิ">
-                        </div>
-                        <div class="input-group">
-                            <label>สายพันธุ์ / อายุ</label>
-                            <input type="text" id="cat-breed" placeholder="เช่น Scottish Fold / 2 ปี">
-                        </div>
-                        <div class="input-group" style="margin-top: 1rem;">
-                            <label>รูปหน้าน้องแมว (สำหรับติดหน้าประตูห้องพัก - หากไม่ใส่จะแสดงไอคอนแมว)</label>
-                            <input type="file" id="cat-photo-file" accept="image/*">
-                        </div>
-                    </div>
-                    <div class="input-group" style="margin-top: 1rem;">
-                        <label>นิสัย / อาหารที่แพ้ / โรคประจำตัว</label>
-                        <textarea id="cat-notes" rows="2" placeholder="เช่น ขี้อายช่วงวันแรก, กินอาหารเม็ดสูตรแมวทำหมัน"></textarea>
-                    </div>
-                    <div class="input-group" style="margin-top: 1rem;">
-                        <label>อัปโหลดรูปสมุดวัคซีน (วัคซีนหลัก & หยดเห็บหมัด) *</label>
-                        <input type="file" id="vaccine-file" accept="image/*" required>
-                        <img id="vaccine-preview" class="preview-img hidden" alt="ตัวอย่างสมุดวัคซีน">
-                    </div>
-                </div>
-
-                <!-- 3. บริการเสริม -->
-                <div class="form-card">
-                    <h3>3. บริการดูแลพิเศษเพิ่มเติม (Add-ons)</h3>
-                    <label class="addon-item">
-                        <input type="checkbox" class="addon-check" data-name="สปาอาบน้ำ-เป่าขนออร์แกนิก" data-price="450">
-                        <span> สปาอาบน้ำ-เป่าขนออร์แกนิก (ก่อนกลับบ้าน)</span>
-                        <strong>+฿450</strong>
-                    </label>
-                    <label class="addon-item">
-                        <input type="checkbox" class="addon-check" data-name="บริการป้อนยา/วิตามินรายวัน" data-price="100">
-                        <span> บริการป้อนยา / อาหารเสริม (เหมาตลอดการเข้าพัก)</span>
-                        <strong>+฿100</strong>
-                    </label>
-                    <label class="addon-item">
-                        <input type="checkbox" class="addon-check" data-name="บุฟเฟต์อาหารเปียกเกรดพรีเมียม" data-price="150">
-                        <span> บุฟเฟต์อาหารเปียกเกรดพรีเมียม (วันละ 1 ซอง)</span>
-                        <strong>+฿150</strong>
-                    </label>
-                </div>
-
-                <!-- 4. ชำระเงิน -->
-                <div class="form-card">
-                    <h3>4. ชำระค่าบริการและแนบหลักฐาน</h3>
-                    <div class="bank-box">
-                        <p><strong>ธนาคารกสิกรไทย (KBANK)</strong></p>
-                        <p>เลขที่บัญชี: <strong>123-4-56789-0</strong> | ชื่อบัญชี: บจก. เมซง เดอ ชาต์</p>
-                    </div>
-                    <div class="input-group" style="margin-top: 1rem;">
-                        <label>แนบสลิปการโอนเงิน *</label>
-                        <input type="file" id="slip-file" accept="image/*" required>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-primary" style="width: 100%; font-size: 1.1rem; padding: 1rem;">ยืนยันการสำรองห้องพัก</button>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.8rem; padding: 0.9rem;">
+                    ยืนยันการจองห้องพัก
+                </button>
             </form>
-        </div>
 
-        <!-- ฝั่งขวา: สรุปรายการจอง -->
-        <aside class="booking-summary">
-            <h3>สรุปรายการสำรองห้องพัก</h3>
-            <div class="summary-detail" id="summary-box">
-                <!-- JS จะใส่รายละเอียดห้องและราคาตรงนี้ -->
-            </div>
-        </aside>
+            <!-- ฝั่งขวา: สรุปยอดจอง -->
+            <aside class="summary-card">
+                <div class="summary-room-badge" id="sum-room-badge">NO.1 • Le Petit Suite</div>
+                <h3>สรุปรายการจอง</h3>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">ตรวจสอบวันเข้าพักและยอดชำระ</p>
+
+                <div class="summary-row">
+                    <span>เช็กอิน (Check-in)</span>
+                    <strong id="sum-checkin">-</strong>
+                </div>
+                <div class="summary-row">
+                    <span>เช็กเอาท์ (Check-out)</span>
+                    <strong id="sum-checkout">-</strong>
+                </div>
+                <div class="summary-row">
+                    <span>ระยะเวลาเข้าพัก</span>
+                    <strong id="sum-nights">1 คืน</strong>
+                </div>
+                <div class="summary-row">
+                    <span>จำนวนแมว</span>
+                    <strong id="sum-cat-count">1 ตัว</strong>
+                </div>
+                <div class="summary-row">
+                    <span>ค่าห้องพัก</span>
+                    <strong id="sum-room-total">฿0</strong>
+                </div>
+                <div class="summary-row">
+                    <span>บริการเสริม</span>
+                    <strong id="sum-addon-total">฿0</strong>
+                </div>
+
+                <div class="summary-total">
+                    <span>ยอดรวมสุทธิ</span>
+                    <span id="sum-grand-total">฿0</span>
+                </div>
+            </aside>
+        </div>
     </main>
 
     <script src="js/booking.js"></script>

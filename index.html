@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maison de Chat - บูทีคโฮเทลสำหรับแมว</title>
+    <title>Maison de Chat - Boutique Cat Hotel</title>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -15,16 +15,17 @@
             <span class="brand-sub">LUXURY CAT BOUTIQUE HOTEL</span>
         </div>
         <ul class="nav-links">
-            <li><a href="#condo-map">เลือกห้องพัก</a></li>
-            <li><a href="admin.html" class="btn-outline">Staff / Admin</a></li>
+            <li><a href="#calendar-section">ปฏิทินห้องว่าง</a></li>
+            <li><a href="#condo-map">ผังห้องพัก</a></li>
+            <li><a href="#contact-footer">ติดต่อเรา</a></li>
         </ul>
     </nav>
 
     <!-- Hero & Search Section -->
     <header class="hero">
-        <div class="hero-badge">✦ EXCLUSIVE FELINE SANCTUARY ✦</div>
-        <h1>เลือกห้องพักสุดอบอุ่นให้เจ้านายของคุณ</h1>
-        <p>เลือกวันที่เข้าพักเพื่อดูสถานะตู้ห้องพักแบบเรียลไทม์ พร้อมดูเพื่อนข้างห้องของน้องแมว</p>
+        <div class="hero-badge">PRIVATE FELINE RESIDENCE</div>
+        <h1>เลือกห้องพักสำหรับแมวของคุณ</h1>
+        <p>ตรวจสอบวันว่างรายเดือน เลือกหมายเลขตู้พัก และดูสถานะการเข้าพักในแต่ละช่วงเวลา</p>
         
         <div class="search-box">
             <div class="input-group">
@@ -36,7 +37,7 @@
                 <input type="date" id="checkout-date">
             </div>
             <div class="input-group">
-                <label>จำนวนเจ้านาย</label>
+                <label>จำนวนแมว</label>
                 <select id="cat-count">
                     <option value="1">1 ตัว</option>
                     <option value="2">2 ตัว</option>
@@ -44,30 +45,121 @@
                     <option value="4">4 ตัว (เฉพาะห้องใหญ่)</option>
                 </select>
             </div>
-            <button id="btn-search" class="btn-primary">เช็กผังห้องว่าง</button>
+            <button id="btn-search" class="btn-primary">ตรวจสอบห้องว่าง</button>
         </div>
     </header>
 
-    <!-- Interactive Cat Condo Map -->
-    <main id="condo-map" class="container">
-        <div class="section-header">
-            <span class="sub-title">INTERACTIVE ROOM SELECTION</span>
-            <h2>ผังตู้ห้องพัก Maison de Chat</h2>
-            <div class="legend">
-                <span><i class="dot available"></i> ห้องว่าง (คลิกเพื่อจอง)</span>
-                <span><i class="dot occupied"></i> มีน้องแมวเข้าพักแล้ว</span>
-                <span><i class="dot disabled"></i> รองรับจำนวนแมวไม่พอ</span>
+    <main class="container">
+        <!-- ปฏิทินเช็กห้องว่างรายเดือน -->
+        <section id="calendar-section" class="calendar-wrapper">
+            <div class="section-header" style="margin-bottom: 1.2rem;">
+                <span class="sub-title">MONTHLY AVAILABILITY</span>
+                <h2>ปฏิทินเช็กวันว่างรายเดือน</h2>
+                <div class="legend">
+                    <span><i class="dot cal-free"></i> ว่าง 5–8 ห้อง</span>
+                    <span><i class="dot cal-limited"></i> ว่าง 1–4 ห้อง</span>
+                    <span><i class="dot cal-full"></i> เต็มทั้งหมด (0 ห้อง)</span>
+                </div>
+            </div>
+
+            <div class="calendar-card">
+                <div class="calendar-nav">
+                    <button id="prev-month" class="cal-nav-btn">เดือนก่อนหน้า</button>
+                    <h3 id="calendar-month-title">ธันวาคม 2026</h3>
+                    <button id="next-month" class="cal-nav-btn">เดือนถัดไป</button>
+                </div>
+
+                <div class="calendar-weekdays">
+                    <div>อา.</div>
+                    <div>จ.</div>
+                    <div>อ.</div>
+                    <div>พ.</div>
+                    <div>พฤ.</div>
+                    <div>ศ.</div>
+                    <div>ส.</div>
+                </div>
+
+                <div id="calendar-days" class="calendar-days"></div>
+            </div>
+        </section>
+
+        <!-- ผังตู้ห้องพัก -->
+        <section id="condo-map" style="margin-top: 3.5rem;">
+            <div class="section-header">
+                <span class="sub-title">ROOM ALLOCATION</span>
+                <h2>ผังตู้ห้องพัก Maison de Chat</h2>
+                <p id="selected-date-label" style="color: #646e68; font-size: 0.92rem; margin-top: 0.3rem;">
+                    แสดงสถานะห้องพักทั้งหมด เลือกวันที่หรือคลิกวันที่ในปฏิทินเพื่อตรวจสอบห้องว่าง
+                </p>
+                <div class="legend">
+                    <span><i class="dot available"></i> ห้องว่าง</span>
+                    <span><i class="dot occupied"></i> มีผู้เข้าพัก</span>
+                    <span><i class="dot disabled"></i> จำนวนแมวเกินความจุห้อง</span>
+                </div>
+            </div>
+
+            <div class="cat-cabinet">
+                <div class="cabinet-roof">MAISON DE CHAT • 8 ROOMS</div>
+                <div id="cabinet-grid" class="cabinet-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer 3 คอลัมน์ -->
+    <footer id="contact-footer" class="site-footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h3>ติดต่อเรา</h3>
+                <ul class="contact-list">
+                    <li>
+                        <span class="contact-label">โทร</span>
+                        <span>รอข้อมูล</span>
+                    </li>
+                    <li>
+                        <span class="contact-label">Facebook</span>
+                        <span>รอข้อมูล</span>
+                    </li>
+                    <li>
+                        <span class="contact-label">LINE</span>
+                        <span>รอข้อมูล</span>
+                    </li>
+                    <li>
+                        <span class="contact-label">Instagram</span>
+                        <span>รอข้อมูล</span>
+                    </li>
+                    <li>
+                        <span class="contact-label">TikTok</span>
+                        <span>รอข้อมูล</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="footer-col center-col">
+                <h3>ที่อยู่</h3>
+                <p>Maison de Chat Boutique Hotel</p>
+                <p>รอข้อมูล</p>
+                <p>รอข้อมูล</p>
+                <a href="#" target="_blank" class="btn-map">Google Map</a>
+            </div>
+
+            <div class="footer-col center-col">
+                <h3>เวลาทำการ</h3>
+                <p>รอข้อมูล</p>
+                <p>รอข้อมูล</p>
             </div>
         </div>
 
-        <!-- โครงตู้ไม้ 2 ชั้น แบบในรูป -->
-        <div class="cat-cabinet">
-            <div class="cabinet-roof">✦ MAISON DE CHAT RESIDENCE ✦</div>
-            <div id="cabinet-grid" class="cabinet-grid">
-                <!-- JS จะสร้างช่องตู้ห้องแมว 8 ห้อง (2 ชั้น x 4 ห้อง) ตรงนี้ -->
+        <div class="footer-bottom">
+            <div class="footer-divider">
+                <span class="line"></span>
+                <div class="footer-brand">
+                    <span class="brand-logo-text">Maison de Chat</span>
+                </div>
+                <span class="line"></span>
             </div>
+            <p class="copyright">© 2026 MAISON DE CHAT HOTEL. ALL RIGHTS RESERVED.</p>
         </div>
-    </main>
+    </footer>
 
     <script src="js/app.js"></script>
 </body>
