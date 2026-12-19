@@ -153,6 +153,83 @@ document.querySelectorAll('.addon-check').forEach(chk => {
     chk.addEventListener('change', updateSummary);
 });
 
+async function compressImageToDataUrl(file, maxSize = 320, quality = 0.78) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onerror = () => resolve('');
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onerror = () => resolve('');
+            img.onload = () => {
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height && width > maxSize) {
+                    height = Math.round((height * maxSize) / width);
+                    width = maxSize;
+                } else if (height >= width && height > maxSize) {
+                    width = Math.round((width * maxSize) / height);
+                    height = maxSize;
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+async function handleCatPhotoChange(event, index) {
+    const file = event.target.files && event.target.files[0];
+    const previewEl = document.getElementById(`cat-preview-${index}`);
+
+    if (!file) {
+        catPhotosData[index] = '';
+        previewEl.innerHTML = `CAT ${index + 1}`;
+        return;
+    }
+
+    const compressedDataUrl = await compressImageToDataUrl(file);
+    catPhotosData[index] = compressedDataUrl;
+    previewEl.innerHTML = compressedDataUrl
+        ? `<img src="${compressedDataUrl}" alt="Cat ${index + 1}">`
+        : `CAT ${index + 1}`;
+}
+
+function getSelectedAddons() {
+    let total = 0;
+    const names = [];
+    document.querySelectorAll('.addon-check:checked').forEach(chk => {
+        total += Number(chk.value) || 0;
+        names.push(chk.dataset.name);
+    });
+    return { total, names };
+}
+
+function updateSummary() {
+    const addons = getSelectedAddons();
+    const grandTotal = roomTotal + addons.total;
+
+    document.getElementById('sum-room-badge').textContent = `${selection.roomNo} • ${selection.roomName}`;
+    document.getElementById('sum-checkin').textContent = selection.checkin;
+    document.getElementById('sum-checkout').textContent = selection.checkout;
+    document.getElementById('sum-nights').textContent = `${nights} คืน`;
+    document.getElementById('sum-cat-count').textContent = `${catCount} ตัว`;
+    document.getElementById('sum-room-total').textContent = `฿${roomTotal.toLocaleString()}`;
+    document.getElementById('sum-addon-total').textContent = `฿${addons.total.toLocaleString()}`;
+    document.getElementById('sum-grand-total').textContent = `฿${grandTotal.toLocaleString()}`;
+}
+
+document.querySelectorAll('.addon-check').forEach(chk => {
+    chk.addEventListener('change', updateSummary);
+});
+
 document.getElementById('booking-form').addEventListener('submit', (e) => {
     e.preventDefault();
 
@@ -167,8 +244,11 @@ document.getElementById('booking-form').addEventListener('submit', (e) => {
     }
 
     const addons = getSelectedAddons();
+    const bookingId = 'MDC-' + Date.now();
     const newBooking = {
-        id: 'MDC-' + Date.now(),
+        id: bookingId,
+        bookingId,
+        status: 'รอตรวจสอบสลิป',
         roomNo: selection.roomNo,
         roomName: selection.roomName,
         checkin: selection.checkin,
@@ -191,6 +271,11 @@ document.getElementById('booking-form').addEventListener('submit', (e) => {
         const existing = JSON.parse(localStorage.getItem('allBookings')) || [];
         existing.push(newBooking);
         localStorage.setItem('allBookings', JSON.stringify(existing));
+        localStorage.setItem('activeCabinetFilter', JSON.stringify({
+            checkin: selection.checkin,
+            checkout: selection.checkout,
+            catCount
+        }));
         localStorage.removeItem('selectedBooking');
 
         alert(`บันทึกการจองห้อง ${selection.roomNo} เรียบร้อยแล้วครับ`);

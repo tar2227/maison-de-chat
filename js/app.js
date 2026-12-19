@@ -19,19 +19,31 @@ let currentCalDate = new Date();
 let activeCarouselTimers = [];
 
 function getSavedBookings() {
-    return JSON.parse(localStorage.getItem('allBookings')) || [];
+    try {
+        return JSON.parse(localStorage.getItem('allBookings')) || [];
+    } catch {
+        return [];
+    }
+}
+
+function isActiveBooking(b) {
+    const status = String(b.status || '').trim();
+    return status !== 'ยกเลิก' && status !== 'เช็กเอาท์แล้ว';
 }
 
 function parseLocalDate(dateStr) {
+    if (!dateStr) return new Date(NaN);
     const [year, month, day] = dateStr.split('-').map(Number);
     return new Date(year, month - 1, day);
 }
 
 function isDateOverlap(newStartStr, newEndStr, bookedStartStr, bookedEndStr) {
+    if (!newStartStr || !newEndStr || !bookedStartStr || !bookedEndStr) return false;
     const newStart = parseLocalDate(newStartStr);
     const newEnd = parseLocalDate(newEndStr);
     const bookedStart = parseLocalDate(bookedStartStr);
     const bookedEnd = parseLocalDate(bookedEndStr);
+    if ([newStart, newEnd, bookedStart, bookedEnd].some(d => Number.isNaN(d.getTime()))) return false;
     return newStart < bookedEnd && newEnd > bookedStart;
 }
 
@@ -41,6 +53,7 @@ function getAvailableCountOnDate(dateStr) {
     const occupiedRooms = new Set();
 
     bookings.forEach(b => {
+        if (!isActiveBooking(b)) return;
         if (!b.checkin || !b.checkout || !b.roomNo) return;
         const bStart = parseLocalDate(b.checkin);
         const bEnd = parseLocalDate(b.checkout);
@@ -58,16 +71,34 @@ function formatDateISO(year, monthIndex, day) {
     return `${year}-${m}-${d}`;
 }
 
+function getTodayStart() {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function getTodayISO() {
+    const t = getTodayStart();
+    return formatDateISO(t.getFullYear(), t.getMonth(), t.getDate());
+}
+
+function getTomorrowISO() {
+    const t = getTodayStart();
+    t.setDate(t.getDate() + 1);
+    return formatDateISO(t.getFullYear(), t.getMonth(), t.getDate());
+}
+
 function renderCalendar() {
     const year = currentCalDate.getFullYear();
     const month = currentCalDate.getMonth();
 
-    document.getElementById('calendar-month-title').textContent = `${thaiMonths[month]} ${year}`;
+    const titleEl = document.getElementById('calendar-month-title');
+    if (titleEl) titleEl.textContent = `${thaiMonths[month]} ${year}`;
 
     const firstDayIndex = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
 
     const daysContainer = document.getElementById('calendar-days');
+    if (!daysContainer) return;
     daysContainer.innerHTML = '';
 
     for (let i = 0; i < firstDayIndex; i++) {
@@ -76,15 +107,23 @@ function renderCalendar() {
         daysContainer.appendChild(emptyCell);
     }
 
+    const todayStart = getTodayStart();
+
     for (let day = 1; day <= daysInMonth; day++) {
+        const cellDate = new Date(year, month, day);
         const dateStr = formatDateISO(year, month, day);
+        const isPast = cellDate < todayStart;
+        const isToday = cellDate.getTime() === todayStart.getTime();
         const freeCount = getAvailableCountOnDate(dateStr);
 
         const cell = document.createElement('div');
         let statusClass = 'free';
         let statusText = `ว่าง ${freeCount} ห้อง`;
 
-        if (freeCount === 0) {
+        if (isPast) {
+            statusClass = 'past';
+            statusText = 'ผ่านไปแล้ว';
+        } else if (freeCount === 0) {
             statusClass = 'full';
             statusText = 'เต็มแล้ว';
         } else if (freeCount <= 4) {
@@ -92,24 +131,28 @@ function renderCalendar() {
             statusText = `ว่าง ${freeCount} ห้อง`;
         }
 
-        cell.className = `cal-day ${statusClass}`;
+        cell.className = `cal-day ${statusClass}${isToday ? ' today' : ''}`;
         cell.innerHTML = `
             <span class="day-num">${day}</span>
             <span class="day-status">${statusText}</span>
         `;
 
-        if (freeCount > 0) {
+        if (!isPast && freeCount > 0) {
             cell.onclick = () => {
                 const nextDay = new Date(year, month, day + 1);
                 const nextDateStr = formatDateISO(nextDay.getFullYear(), nextDay.getMonth(), nextDay.getDate());
 
-                document.getElementById('checkin-date').value = dateStr;
-                document.getElementById('checkout-date').value = nextDateStr;
+                const checkinEl = document.getElementById('checkin-date');
+                const checkoutEl = document.getElementById('checkout-date');
+                const catCountEl = document.getElementById('cat-count');
+                if (checkinEl) checkinEl.value = dateStr;
+                if (checkoutEl) checkoutEl.value = nextDateStr;
 
-                const count = parseInt(document.getElementById('cat-count').value, 10);
+                const count = parseInt(catCountEl ? catCountEl.value : '1', 10) || 1;
                 renderCabinet(count, dateStr, nextDateStr);
 
-                document.getElementById('condo-map').scrollIntoView({ behavior: 'smooth' });
+                const mapEl = document.getElementById('condo-map');
+                if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth' });
             };
         }
 
@@ -117,12 +160,12 @@ function renderCalendar() {
     }
 }
 
-document.getElementById('prev-month').addEventListener('click', () => {
+document.getElementById('prev-month')?.addEventListener('click', () => {
     currentCalDate.setMonth(currentCalDate.getMonth() - 1);
     renderCalendar();
 });
 
-document.getElementById('next-month').addEventListener('click', () => {
+document.getElementById('next-month')?.addEventListener('click', () => {
     currentCalDate.setMonth(currentCalDate.getMonth() + 1);
     renderCalendar();
 });
@@ -130,13 +173,13 @@ document.getElementById('next-month').addEventListener('click', () => {
 function findBookingForRoom(roomNo, checkin, checkout) {
     const bookings = getSavedBookings();
     return bookings.find(b => {
+        if (!isActiveBooking(b)) return false;
         if (b.roomNo !== roomNo) return false;
         if (!checkin || !checkout) return true;
         return isDateOverlap(checkin, checkout, b.checkin, b.checkout);
     });
 }
 
-// แปลงข้อมูลการจองให้เป็นรายการแมวรายตัว [{ name, photo }, ...]
 function getBookingCatList(booking) {
     if (Array.isArray(booking.cats) && booking.cats.length > 0) {
         return booking.cats.map((c, idx) => ({
@@ -145,7 +188,6 @@ function getBookingCatList(booking) {
         }));
     }
 
-    // รองรับข้อมูลรูปแบบเดิม (กรณีจองเก่าใน localStorage)
     const fallbackNames = (booking.catNames || 'มีผู้เข้าพัก')
         .split(',')
         .map(s => s.trim())
@@ -173,12 +215,15 @@ function renderCabinet(catCount = 1, checkin = '', checkout = '') {
 
     const grid = document.getElementById('cabinet-grid');
     const dateLabel = document.getElementById('selected-date-label');
+    if (!grid) return;
     grid.innerHTML = '';
 
-    if (checkin && checkout) {
-        dateLabel.innerHTML = `สถานะห้องพักช่วงวันที่ <strong>${checkin}</strong> ถึง <strong>${checkout}</strong>`;
-    } else {
-        dateLabel.textContent = 'แสดงสถานะห้องพักทั้งหมด เลือกวันที่หรือคลิกวันที่ในปฏิทินเพื่อตรวจสอบห้องว่าง';
+    if (dateLabel) {
+        if (checkin && checkout) {
+            dateLabel.innerHTML = `สถานะห้องพักช่วงวันที่ <strong>${checkin}</strong> ถึง <strong>${checkout}</strong>`;
+        } else {
+            dateLabel.textContent = 'แสดงสถานะห้องพักทั้งหมด เลือกวันที่หรือคลิกวันที่ในปฏิทินเพื่อตรวจสอบห้องว่าง';
+        }
     }
 
     cabinetRooms.forEach(room => {
@@ -214,7 +259,6 @@ function renderCabinet(catCount = 1, checkin = '', checkout = '') {
                 <div class="occupied-sub">${activeBooking.checkin} - ${activeBooking.checkout}</div>
             `;
 
-            // ถ้ามีมากกว่า 1 ตัว ให้เลื่อนรูปและเปลี่ยนชื่อแมวคู่กันอัตโนมัติ
             if (catList.length > 1) {
                 let currentIndex = 0;
                 const track = pod.querySelector('.cat-track');
@@ -257,9 +301,9 @@ function renderCabinet(catCount = 1, checkin = '', checkout = '') {
 }
 
 function selectPod(room) {
-    const checkin = document.getElementById('checkin-date').value;
-    const checkout = document.getElementById('checkout-date').value;
-    const catCount = document.getElementById('cat-count').value;
+    const checkin = document.getElementById('checkin-date')?.value || '';
+    const checkout = document.getElementById('checkout-date')?.value || '';
+    const catCount = document.getElementById('cat-count')?.value || '1';
 
     if (!checkin || !checkout) {
         alert('กรุณาเลือกวัน Check-in และ Check-out หรือคลิกเลือกวันบนปฏิทินก่อนครับ');
@@ -281,17 +325,62 @@ function selectPod(room) {
     window.location.href = 'booking.html';
 }
 
-document.getElementById('btn-search').addEventListener('click', () => {
-    const count = parseInt(document.getElementById('cat-count').value, 10);
-    const checkin = document.getElementById('checkin-date').value;
-    const checkout = document.getElementById('checkout-date').value;
+document.getElementById('btn-search')?.addEventListener('click', () => {
+    const count = parseInt(document.getElementById('cat-count')?.value || '1', 10) || 1;
+    const checkin = document.getElementById('checkin-date')?.value || '';
+    const checkout = document.getElementById('checkout-date')?.value || '';
 
     if (checkin && checkout && parseLocalDate(checkout) <= parseLocalDate(checkin)) {
         alert('วัน Check-out ต้องอยู่หลังวัน Check-in อย่างน้อย 1 คืนครับ');
         return;
     }
+    localStorage.setItem('activeCabinetFilter', JSON.stringify({ checkin, checkout, catCount: count }));
     renderCabinet(count, checkin, checkout);
 });
 
+const todayISO = getTodayISO();
+const tomorrowISO = getTomorrowISO();
+const todayStart = getTodayStart();
+
+const checkinInput = document.getElementById('checkin-date');
+const checkoutInput = document.getElementById('checkout-date');
+const catCountInput = document.getElementById('cat-count');
+
+if (checkinInput) checkinInput.min = todayISO;
+if (checkoutInput) checkoutInput.min = tomorrowISO;
+
+checkinInput?.addEventListener('change', () => {
+    if (!checkinInput.value || !checkoutInput) return;
+    const nextDay = parseLocalDate(checkinInput.value);
+    nextDay.setDate(nextDay.getDate() + 1);
+    const nextISO = formatDateISO(nextDay.getFullYear(), nextDay.getMonth(), nextDay.getDate());
+    checkoutInput.min = nextISO;
+    if (!checkoutInput.value || parseLocalDate(checkoutInput.value) <= parseLocalDate(checkinInput.value)) {
+        checkoutInput.value = nextISO;
+    }
+});
+
+let savedFilter = null;
+try {
+    savedFilter = JSON.parse(localStorage.getItem('activeCabinetFilter') || 'null');
+} catch {
+    savedFilter = null;
+}
+
+const hasValidSavedFilter =
+    savedFilter &&
+    savedFilter.checkin &&
+    savedFilter.checkout &&
+    parseLocalDate(savedFilter.checkin) >= todayStart &&
+    parseLocalDate(savedFilter.checkout) > parseLocalDate(savedFilter.checkin);
+
+const initialCheckin = hasValidSavedFilter ? savedFilter.checkin : todayISO;
+const initialCheckout = hasValidSavedFilter ? savedFilter.checkout : tomorrowISO;
+const initialCatCount = hasValidSavedFilter ? (parseInt(savedFilter.catCount, 10) || 1) : 1;
+
+if (checkinInput) checkinInput.value = initialCheckin;
+if (checkoutInput) checkoutInput.value = initialCheckout;
+if (catCountInput) catCountInput.value = String(initialCatCount);
+
 renderCalendar();
-renderCabinet(1);
+renderCabinet(initialCatCount, initialCheckin, initialCheckout);

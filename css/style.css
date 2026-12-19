@@ -687,3 +687,22 @@ h1, h2, h3, .brand-en, .brand-logo-text {
         font-size: 0.82rem;
     }
 }
+
+/* วันที่ผ่านมาแล้ว (กดจองไม่ได้) */
+.cal-day.past {
+    background-color: #f0eee9;
+    border-color: #dcd8d0;
+    color: #9e9990;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.cal-day.past .day-status {
+    color: #9e9990;
+}
+
+/* ไฮไลต์กรอบทองให้รู้ว่านี่คือ "วันนี้" */
+.cal-day.today {
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.18);
+}

@@ -1,6 +1,24 @@
 function getBookings() {
-    return JSON.parse(localStorage.getItem('allBookings')) || [];
+    try {
+        return JSON.parse(localStorage.getItem('allBookings')) || [];
+    } catch (e) {
+        return [];
+    }
 }
+
+function getBookingId(item) {
+    return String((item && (item.bookingId || item.id)) || '');
+}
+
+function escapeHtml(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 
 function saveBookings(bookings) {
     localStorage.setItem('allBookings', JSON.stringify(bookings));
@@ -14,9 +32,14 @@ function getBadgeClass(status) {
 }
 
 function updateStatus(bookingId, newStatus) {
-    const bookings = getBookings().map(item => {
-        if (item.bookingId === bookingId) {
-            return { ...item, status: newStatus };
+    const targetId = String(bookingId || '');
+    const bookings = getBookings().map(function (item) {
+        if (getBookingId(item) === targetId) {
+            return Object.assign({}, item, {
+                id: item.id || targetId,
+                bookingId: item.bookingId || targetId,
+                status: newStatus
+            });
         }
         return item;
     });
@@ -24,99 +47,125 @@ function updateStatus(bookingId, newStatus) {
 }
 
 function deleteBooking(bookingId) {
-    if (!confirm(`ยืนยันการลบรายการจอง ${bookingId} ใช่หรือไม่ครับ?`)) return;
-    const bookings = getBookings().filter(item => item.bookingId !== bookingId);
+    const targetId = String(bookingId || '');
+    if (!confirm('ยืนยันการลบรายการจอง ' + targetId + ' ใช่หรือไม่ครับ?')) return;
+    const bookings = getBookings().filter(function (item) {
+        return getBookingId(item) !== targetId;
+    });
     saveBookings(bookings);
 }
 
 function saveDailyReport(bookingId) {
-    const textarea = document.getElementById(`report-${bookingId}`);
+    const targetId = String(bookingId || '');
+    const textarea = document.getElementById('report-' + targetId);
+    if (!textarea) return;
     const reportText = textarea.value.trim();
-    const bookings = getBookings().map(item => {
-        if (item.bookingId === bookingId) {
-            return { ...item, dailyReport: reportText };
+    const bookings = getBookings().map(function (item) {
+        if (getBookingId(item) === targetId) {
+            return Object.assign({}, item, {
+                id: item.id || targetId,
+                bookingId: item.bookingId || targetId,
+                dailyReport: reportText
+            });
         }
         return item;
     });
     saveBookings(bookings);
-    alert(`บันทึกรายงานการดูแลของรหัส ${bookingId} เรียบร้อยแล้วครับ`);
 }
 
 function renderDashboard() {
     const bookings = getBookings();
 
-    // 1. อัปเดตการ์ดสรุปตัวเลข
-    const totalRevenue = bookings.reduce((sum, item) => sum + (Number(item.totalPrice) || 0), 0);
-    const totalCats = bookings.reduce((sum, item) => sum + (Number(item.catCount) || 0), 0);
+    const totalRevenue = bookings.reduce(function (sum, item) {
+        return sum + (Number(item.totalPrice) || 0);
+    }, 0);
+    const totalCats = bookings.reduce(function (sum, item) {
+        return sum + (Number(item.catCount) || 0);
+    }, 0);
 
-    document.getElementById('stats-grid').innerHTML = `
-        <div class="stat-box">
-            <div class="stat-label">จำนวนการจองทั้งหมด</div>
-            <div class="stat-value">${bookings.length} รายการ</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label">จำนวนน้องแมวในระบบ</div>
-            <div class="stat-value">${totalCats} ตัว</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label">ยอดจองรวมทั้งหมด</div>
-            <div class="stat-value">฿${totalRevenue.toLocaleString()}</div>
-        </div>
-    `;
-
-    // 2. แสดงตารางการจอง
-    const tbody = document.getElementById('booking-tbody');
-    if (bookings.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#646e68; padding:2rem;">ยังไม่มีรายการจองในระบบ ลองทำรายการจองจากหน้าแรกดูครับ</td></tr>`;
-    } else {
-        tbody.innerHTML = bookings.map(b => `
-            <tr>
-                <td><strong>${b.bookingId}</strong></td>
-                <td>
-                    <div>${b.ownerName}</div>
-                    <small style="color:#646e68;">โทร: ${b.ownerPhone} | LINE: ${b.ownerLine}</small>
-                </td>
-                <td>
-                    <div><strong>${b.roomName}</strong> (${b.nights} คืน)</div>
-                    <small style="color:#646e68;">${b.checkin} → ${b.checkout}</small>
-                </td>
-                <td>
-                    <div><strong>${b.catNames}</strong> (${b.catCount} ตัว)</div>
-                    <small style="color:#646e68;">${b.catBreed || '-'}</small>
-                </td>
-                <td><strong>฿${Number(b.totalPrice).toLocaleString()}</strong></td>
-                <td><span class="badge ${getBadgeClass(b.status)}">${b.status}</span></td>
-                <td>
-                    <button class="btn-action btn-approve" onclick="updateStatus('${b.bookingId}', 'อนุมัติแล้ว')">อนุมัติสลิป</button>
-                    <button class="btn-action btn-checkin" onclick="updateStatus('${b.bookingId}', 'กำลังเข้าพัก')">เช็กอิน</button>
-                    <button class="btn-action btn-delete" onclick="deleteBooking('${b.bookingId}')">ลบ</button>
-                </td>
-            </tr>
-        `).join('');
+    const statsGrid = document.getElementById('stats-grid');
+    if (statsGrid) {
+        statsGrid.innerHTML =
+            '<div class="stat-box"><div class="stat-label">จำนวนการจองทั้งหมด</div><div class="stat-value">' + bookings.length + ' รายการ</div></div>' +
+            '<div class="stat-box"><div class="stat-label">จำนวนน้องแมวในระบบ</div><div class="stat-value">' + totalCats + ' ตัว</div></div>' +
+            '<div class="stat-box"><div class="stat-label">ยอดจองรวมทั้งหมด</div><div class="stat-value">฿' + totalRevenue.toLocaleString() + '</div></div>';
     }
 
-    // 3. แสดงการ์ดดูแลรายวัน
+    const tbody = document.getElementById('booking-tbody');
+    if (tbody) {
+        if (bookings.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#646e68; padding:2rem;">ยังไม่มีรายการจองในระบบ ลองทำรายการจองจากหน้าแรกดูครับ</td></tr>';
+        } else {
+            tbody.innerHTML = bookings.map(function (b, index) {
+                const safeId = getBookingId(b) || ('MDC-LEGACY-' + (index + 1));
+                const safeStatus = b.status || 'รอตรวจสอบสลิป';
+                const catNames = b.catNames || (Array.isArray(b.cats) ? b.cats.map(function (c) { return c.name; }).join(', ') : '-');
+                const noteText = b.catNotes || b.note || '-';
+
+                return '<tr>' +
+                    '<td><strong>' + escapeHtml(safeId) + '</strong></td>' +
+                    '<td><div>' + escapeHtml(b.ownerName || '-') + '</div><small style="color:#646e68;">โทร: ' + escapeHtml(b.ownerPhone || '-') + ' | LINE: ' + escapeHtml(b.ownerLine || '-') + '</small></td>' +
+                    '<td><div><strong>' + escapeHtml(b.roomName || b.roomNo || '-') + '</strong> (' + (Number(b.nights) || 1) + ' คืน)</div><small style="color:#646e68;">' + escapeHtml(b.checkin || '-') + ' → ' + escapeHtml(b.checkout || '-') + '</small></td>' +
+                    '<td><div><strong>' + escapeHtml(catNames) + '</strong> (' + (Number(b.catCount) || 1) + ' ตัว)</div><small style="color:#646e68;">' + escapeHtml(b.catBreed || noteText) + '</small></td>' +
+                    '<td><strong>฿' + (Number(b.totalPrice) || 0).toLocaleString() + '</strong></td>' +
+                    '<td><span class="badge ' + getBadgeClass(safeStatus) + '">' + escapeHtml(safeStatus) + '</span></td>' +
+                    '<td>' +
+                        '<button class="btn-action btn-approve" data-action="approve" data-id="' + escapeHtml(safeId) + '">อนุมัติสลิป</button>' +
+                        '<button class="btn-action btn-checkin" data-action="checkin" data-id="' + escapeHtml(safeId) + '">เช็กอิน</button>' +
+                        '<button class="btn-action btn-delete" data-action="delete" data-id="' + escapeHtml(safeId) + '">ลบ</button>' +
+                    '</td>' +
+                '</tr>';
+            }).join('');
+        }
+    }
+
     const careList = document.getElementById('care-list');
-    if (bookings.length === 0) {
-        careList.innerHTML = `<p style="color:#646e68;">ยังไม่มีข้อมูลน้องแมวที่ต้องดูแล</p>`;
-    } else {
-        careList.innerHTML = bookings.map(b => `
-            <div class="care-box">
-                <h4>🐱 ${b.catNames} <small style="font-weight:400; color:#646e68;">(${b.roomName} | ${b.bookingId})</small></h4>
-                <div class="care-note-text">
-                    <strong>ข้อควรระวัง / นิสัย:</strong> ${b.catNotes || 'ไม่มีบันทึกเพิ่มเติม'}
-                </div>
-                <textarea id="report-${b.bookingId}" rows="2" placeholder="พิมพ์บันทึกการกิน การขับถ่าย หรืออารมณ์น้องแมววันนี้...">${b.dailyReport || ''}</textarea>
-                <button class="btn-primary" style="padding: 0.45rem 1rem; font-size: 0.85rem;" onclick="saveDailyReport('${b.bookingId}')">บันทึกรายงาน</button>
-            </div>
-        `).join('');
+    if (careList) {
+        if (bookings.length === 0) {
+            careList.innerHTML = '<p style="color:#646e68;">ยังไม่มีข้อมูลน้องแมวที่ต้องดูแล</p>';
+        } else {
+            careList.innerHTML = bookings.map(function (b, index) {
+                const safeId = getBookingId(b) || ('MDC-LEGACY-' + (index + 1));
+                const catNames = b.catNames || (Array.isArray(b.cats) ? b.cats.map(function (c) { return c.name; }).join(', ') : '-');
+                const noteText = b.catNotes || b.note || 'ไม่มีบันทึกเพิ่มเติม';
+
+                return '<div class="care-box">' +
+                    '<h4>🐱 ' + escapeHtml(catNames) + ' <small style="font-weight:400; color:#646e68;">(' + escapeHtml(b.roomName || '') + ' | ' + escapeHtml(safeId) + ')</small></h4>' +
+                    '<div class="care-note-text"><strong>ข้อควรระวัง / นิสัย:</strong> ' + escapeHtml(noteText) + '</div>' +
+                    '<textarea id="report-' + escapeHtml(safeId) + '" rows="2" placeholder="พิมพ์บันทึกการกิน การขับถ่าย หรืออารมณ์น้องแมววันนี้...">' + escapeHtml(b.dailyReport || '') + '</textarea>' +
+                    '<button class="btn-primary" style="padding: 0.45rem 1rem; font-size: 0.85rem;" data-action="report" data-id="' + escapeHtml(safeId) + '">บันทึกรายงาน</button>' +
+                '</div>';
+            }).join('');
+        }
     }
 }
 
-document.getElementById('btn-clear-all').addEventListener('click', () => {
-    if (!confirm('ต้องการล้างข้อมูลการจองทั้งหมดในระบบใช่หรือไม่ครับ?')) return;
-    localStorage.removeItem('allBookings');
-    renderDashboard();
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+    const id = btn.getAttribute('data-id') || '';
+
+    if (action === 'approve') updateStatus(id, 'อนุมัติแล้ว');
+    else if (action === 'checkin') updateStatus(id, 'กำลังเข้าพัก');
+    else if (action === 'delete') deleteBooking(id);
+    else if (action === 'report') saveDailyReport(id);
 });
 
-renderDashboard();
+function initAdminDashboard() {
+    const clearBtn = document.getElementById('btn-clear-all');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+            if (!confirm('ต้องการล้างข้อมูลการจองทั้งหมดในระบบใช่หรือไม่ครับ?')) return;
+            localStorage.removeItem('allBookings');
+            renderDashboard();
+        });
+    }
+    renderDashboard();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAdminDashboard);
+} else {
+    initAdminDashboard();
+}
